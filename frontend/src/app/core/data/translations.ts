@@ -8,6 +8,58 @@ export const TRANSLATIONS = {
             NEW_CASE: 'New Case',
             REPORTS: 'Reports',
         },
+        DASHBOARD: {
+            WELCOME: 'Welcome back',
+            STATS: {
+                TOTAL_CASES: 'Total Cases',
+                THIS_WEEK: 'This Week',
+                PENDING_REVIEW: 'Pending Review',
+                COMPLETED: 'Completed',
+            },
+            RECENT_CASES: 'Recent Cases',
+            VIEW_ALL: 'View All',
+            QUICK_ACTIONS: 'Quick Actions',
+            ACTIONS: {
+                CAPTURE: 'Capture Photos',
+                CAPTURE_DESC: 'Start new assessment',
+                REVIEW: 'Review Cases',
+                REVIEW_DESC: 'View all patient cases',
+                REPORT: 'Generate Report',
+                REPORT_DESC: 'Export case reports',
+                SETTINGS: 'Settings',
+                SETTINGS_DESC: 'Configure preferences',
+            },
+            INSIGHTS: {
+                TITLE: 'Analysis Insights',
+                CLASS_II: 'Cases with Class II Malocclusion',
+                TMJ: 'TMJ Symptoms Detected',
+                BRUXISM: 'Bruxism Indicators',
+            },
+            EMPTY: {
+                TITLE: 'No cases yet',
+                BUTTON: 'Create First Case',
+            }
+        },
+        CASES: {
+            SUBTITLE: 'Manage patient occlusion assessments',
+            SEARCH_PLACEHOLDER: 'Search cases...',
+            TABS: {
+                ALL: 'All',
+                REVIEW: 'Review',
+                PROCESSING: 'Processing',
+                COMPLETED: 'Completed',
+            },
+            STATS: {
+                PHOTOS: 'photos',
+                SYMPTOMS: 'Symptoms recorded',
+            },
+            EMPTY: {
+                TITLE: 'No cases found',
+                HINT_SEARCH: 'Try adjusting your search',
+                HINT_NEW: 'Create your first case to get started',
+                BUTTON: 'Create New Case',
+            }
+        },
         USER: {
             ROLE: 'Dentist',
         },
@@ -49,6 +101,58 @@ export const TRANSLATIONS = {
             CASES: 'Dossiers',
             NEW_CASE: 'Nouveau Cas',
             REPORTS: 'Rapports',
+        },
+        DASHBOARD: {
+            WELCOME: 'Bon retour',
+            STATS: {
+                TOTAL_CASES: 'Total Dossiers',
+                THIS_WEEK: 'Cette Semaine',
+                PENDING_REVIEW: 'En Attente',
+                COMPLETED: 'Terminés',
+            },
+            RECENT_CASES: 'Dossiers Récents',
+            VIEW_ALL: 'Voir Tout',
+            QUICK_ACTIONS: 'Actions Rapides',
+            ACTIONS: {
+                CAPTURE: 'Capturer Photos',
+                CAPTURE_DESC: 'Nouvelle évaluation',
+                REVIEW: 'Examiner Dossiers',
+                REVIEW_DESC: 'Tous les dossiers',
+                REPORT: 'Générer Rapport',
+                REPORT_DESC: 'Exporter rapports',
+                SETTINGS: 'Paramètres',
+                SETTINGS_DESC: 'Préférences',
+            },
+            INSIGHTS: {
+                TITLE: 'Aperçu de l\'Analyse',
+                CLASS_II: 'Cas Malocclusion Classe II',
+                TMJ: 'Symptômes ATM Détectés',
+                BRUXISM: 'Indicateurs de Bruxisme',
+            },
+            EMPTY: {
+                TITLE: 'Pas encore de dossier',
+                BUTTON: 'Créer le Premier Dossier',
+            }
+        },
+        CASES: {
+            SUBTITLE: 'Gérer les évaluations d\'occlusion',
+            SEARCH_PLACEHOLDER: 'Rechercher...',
+            TABS: {
+                ALL: 'Tous',
+                REVIEW: 'À Revoir',
+                PROCESSING: 'En Cours',
+                COMPLETED: 'Terminé',
+            },
+            STATS: {
+                PHOTOS: 'photos',
+                SYMPTOMS: 'Symptômes notés',
+            },
+            EMPTY: {
+                TITLE: 'Aucun dossier trouvé',
+                HINT_SEARCH: 'Ajustez votre recherche',
+                HINT_NEW: 'Créez votre premier dossier',
+                BUTTON: 'Créer un Dossier',
+            }
         },
         USER: {
             ROLE: 'Dentiste',

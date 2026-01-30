@@ -1,11 +1,11 @@
 <div class="dashboard">
     <header class="page-header">
         <div>
-            <h1>Dashboard</h1>
-            <p class="subtitle">Welcome back, Dr. Smith</p>
+            <h1>{{ 'NAV.DASHBOARD' | translate }}</h1>
+            <p class="subtitle">{{ 'DASHBOARD.WELCOME' | translate }}, Dr. Smith</p>
         </div>
         <button class="btn btn-primary btn-lg" routerLink="/new-case">
-            <span>➕</span> New Case
+            <span>➕</span> {{ 'NAV.NEW_CASE' | translate }}
         </button>
     </header>
 
@@ -16,7 +16,7 @@
             <div class="stat-icon">{{ stat.icon }}</div>
             <div class="stat-content">
                 <span class="stat-value">{{ stat.value }}</span>
-                <span class="stat-title">{{ stat.title }}</span>
+                <span class="stat-title">{{ stat.title | translate }}</span>
             </div>
             <div class="stat-change" [class]="'trend-' + stat.trend">
                 {{ stat.trend === 'up' ? '↑' : stat.trend === 'down' ? '↓' : '→' }}
@@ -31,8 +31,8 @@
         <!-- Recent Cases -->
         <section class="card recent-cases">
             <div class="card-header">
-                <h3 class="card-title">Recent Cases</h3>
-                <a routerLink="/cases" class="btn btn-ghost btn-sm">View All</a>
+                <h3 class="card-title">{{ 'DASHBOARD.RECENT_CASES' | translate }}</h3>
+                <a routerLink="/cases" class="btn btn-ghost btn-sm">{{ 'DASHBOARD.VIEW_ALL' | translate }}</a>
             </div>
 
             <div class="cases-list">
@@ -41,11 +41,12 @@
                     <div class="case-icon">📁</div>
                     <div class="case-info">
                         <span class="case-id">Case #{{ case.id }}</span>
-                        <span class="case-meta">{{ case.photoCount }} photos • {{ case.createdAt | date:'short'
+                        <span class="case-meta">{{ case.photoCount }} {{ 'CASE_DETAIL.PHOTOS' | translate }} • {{
+                            case.createdAt | date:'short'
                             }}</span>
                     </div>
                     <span class="badge" [class]="'badge-' + getStatusClass(case.status)">
-                        {{ case.status }}
+                        {{ 'STATUS.' + case.status | translate }}
                     </span>
                 </div>
                 }
@@ -53,8 +54,9 @@
                 @if (recentCases.length === 0) {
                 <div class="empty-state">
                     <span class="empty-icon">📋</span>
-                    <p>No cases yet</p>
-                    <button class="btn btn-primary" routerLink="/new-case">Create First Case</button>
+                    <p>{{ 'DASHBOARD.EMPTY.TITLE' | translate }}</p>
+                    <button class="btn btn-primary" routerLink="/new-case">{{ 'DASHBOARD.EMPTY.BUTTON' | translate
+                        }}</button>
                 </div>
                 }
             </div>
@@ -63,32 +65,32 @@
         <!-- Quick Actions -->
         <section class="card quick-actions">
             <div class="card-header">
-                <h3 class="card-title">Quick Actions</h3>
+                <h3 class="card-title">{{ 'DASHBOARD.QUICK_ACTIONS' | translate }}</h3>
             </div>
 
             <div class="actions-grid">
                 <button class="action-card" routerLink="/new-case">
                     <span class="action-icon">📸</span>
-                    <span class="action-title">Capture Photos</span>
-                    <span class="action-desc">Start new assessment</span>
+                    <span class="action-title">{{ 'DASHBOARD.ACTIONS.CAPTURE' | translate }}</span>
+                    <span class="action-desc">{{ 'DASHBOARD.ACTIONS.CAPTURE_DESC' | translate }}</span>
                 </button>
 
                 <button class="action-card" routerLink="/cases">
                     <span class="action-icon">🔍</span>
-                    <span class="action-title">Review Cases</span>
-                    <span class="action-desc">View all patient cases</span>
+                    <span class="action-title">{{ 'DASHBOARD.ACTIONS.REVIEW' | translate }}</span>
+                    <span class="action-desc">{{ 'DASHBOARD.ACTIONS.REVIEW_DESC' | translate }}</span>
                 </button>
 
                 <button class="action-card" routerLink="/reports">
                     <span class="action-icon">📊</span>
-                    <span class="action-title">Generate Report</span>
-                    <span class="action-desc">Export case reports</span>
+                    <span class="action-title">{{ 'DASHBOARD.ACTIONS.REPORT' | translate }}</span>
+                    <span class="action-desc">{{ 'DASHBOARD.ACTIONS.REPORT_DESC' | translate }}</span>
                 </button>
 
                 <button class="action-card">
                     <span class="action-icon">⚙️</span>
-                    <span class="action-title">Settings</span>
-                    <span class="action-desc">Configure preferences</span>
+                    <span class="action-title">{{ 'DASHBOARD.ACTIONS.SETTINGS' | translate }}</span>
+                    <span class="action-desc">{{ 'DASHBOARD.ACTIONS.SETTINGS_DESC' | translate }}</span>
                 </button>
             </div>
         </section>
@@ -96,7 +98,7 @@
         <!-- Analysis Overview -->
         <section class="card analysis-overview">
             <div class="card-header">
-                <h3 class="card-title">Analysis Insights</h3>
+                <h3 class="card-title">{{ 'DASHBOARD.INSIGHTS.TITLE' | translate }}</h3>
             </div>
 
             <div class="insights-list">
@@ -105,7 +107,7 @@
                         <div class="insight-progress" style="width: 72%"></div>
                     </div>
                     <div class="insight-info">
-                        <span class="insight-label">Cases with Class II Malocclusion</span>
+                        <span class="insight-label">{{ 'DASHBOARD.INSIGHTS.CLASS_II' | translate }}</span>
                         <span class="insight-value">72%</span>
                     </div>
                 </div>
@@ -115,7 +117,7 @@
                         <div class="insight-progress" style="width: 45%"></div>
                     </div>
                     <div class="insight-info">
-                        <span class="insight-label">TMJ Symptoms Detected</span>
+                        <span class="insight-label">{{ 'DASHBOARD.INSIGHTS.TMJ' | translate }}</span>
                         <span class="insight-value">45%</span>
                     </div>
                 </div>
@@ -125,7 +127,7 @@
                         <div class="insight-progress" style="width: 28%"></div>
                     </div>
                     <div class="insight-info">
-                        <span class="insight-label">Bruxism Indicators</span>
+                        <span class="insight-label">{{ 'DASHBOARD.INSIGHTS.BRUXISM' | translate }}</span>
                         <span class="insight-value">28%</span>
                     </div>
                 </div>

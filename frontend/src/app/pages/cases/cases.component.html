@@ -2,7 +2,7 @@
     <header class="page-header">
         <div>
             <h1>{{ 'NAV.CASES' | translate }}</h1>
-            <p class="subtitle">Manage patient occlusion assessments</p>
+            <p class="subtitle">{{ 'CASES.SUBTITLE' | translate }}</p>
         </div>
         <button class="btn btn-primary btn-lg" routerLink="/new-case">
             <span>➕</span> {{ 'NAV.NEW_CASE' | translate }}
@@ -13,14 +13,14 @@
     <div class="filters-bar">
         <div class="search-box">
             <span class="search-icon">🔍</span>
-            <input type="text" class="form-input" placeholder="Search cases..." [ngModel]="searchQuery()"
-                (ngModelChange)="searchQuery.set($event)">
+            <input type="text" class="form-input" [placeholder]="'CASES.SEARCH_PLACEHOLDER' | translate"
+                [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)">
         </div>
 
         <div class="filter-tabs">
             @for (tab of statusTabs; track tab.value) {
             <button class="filter-tab" [class.active]="activeTab() === tab.value" (click)="setActiveTab(tab.value)">
-                {{ tab.label }}
+                {{ tab.label | translate }}
                 <span class="tab-count">{{ getStatusCount(tab.value) }}</span>
             </button>
             }
@@ -36,7 +36,7 @@
             <div class="case-header">
                 <span class="case-id">#{{ case.id }}</span>
                 <span class="badge" [class]="'badge-' + getStatusClass(case.status)">
-                    {{ case.status }}
+                    {{ 'STATUS.' + case.status | translate }}
                 </span>
             </div>
 
@@ -55,12 +55,12 @@
                 <div class="case-stats">
                     <div class="stat">
                         <span class="stat-icon">📸</span>
-                        <span>{{ case.photoCount }} photos</span>
+                        <span>{{ case.photoCount }} {{ 'CASES.STATS.PHOTOS' | translate }}</span>
                     </div>
                     @if (case.hasSymptoms) {
                     <div class="stat">
                         <span class="stat-icon">📋</span>
-                        <span>Symptoms recorded</span>
+                        <span>{{ 'CASES.STATS.SYMPTOMS' | translate }}</span>
                     </div>
                     }
                 </div>
@@ -77,11 +77,11 @@
         @if (filteredCases().length === 0) {
         <div class="empty-state">
             <span class="empty-icon">📋</span>
-            <h3>No cases found</h3>
-            <p>{{ searchQuery() ? 'Try adjusting your search' : 'Create your first case to get started' }}</p>
+            <h3>{{ 'CASES.EMPTY.TITLE' | translate }}</h3>
+            <p>{{ searchQuery() ? ('CASES.EMPTY.HINT_SEARCH' | translate) : ('CASES.EMPTY.HINT_NEW' | translate) }}</p>
             @if (!searchQuery()) {
             <button class="btn btn-primary" routerLink="/new-case">
-                Create New Case
+                {{ 'CASES.EMPTY.BUTTON' | translate }}
             </button>
             }
         </div>

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as path from 'path';
+import * as fs from 'fs';
 import { Case } from './entities/case.entity';
 import { Photo } from '../photos/entities/photo.entity';
 
@@ -81,17 +82,7 @@ export class CasesService {
                 hasSymptoms: true,
                 thumbnailUrl: `${baseUrl}/uploads/case_1019.png`,
                 createdAt: new Date(Date.now() - 432000000),
-            },
-            {
-                id: 1025,
-                patientId: 'P007',
-                status: 'review',
-                photoCount: 3,
-                hasSymptoms: false,
-                thumbnailUrl: `${baseUrl}/uploads/user_case_1025.png`,
-                notes: 'Uploaded by user',
-                createdAt: new Date(),
-            },
+            }
         ];
 
         for (const c of casesData) {
@@ -238,7 +229,22 @@ export class CasesService {
             // targetPhoto.url expected format: http://localhost:3000/uploads/file.png
             const filename = targetPhoto.url.split('/').pop();
 
-            const localPath = path.join(process.cwd(), 'uploads', filename);
+            // Robust path resolution: check if file exists locally
+            let localPath = path.join(process.cwd(), 'uploads', filename);
+
+            // If process.cwd() is root instead of backend, adjust
+            if (!fs.existsSync(localPath)) {
+                const altPath = path.join(process.cwd(), 'backend', 'uploads', filename);
+                if (fs.existsSync(altPath)) {
+                    localPath = altPath;
+                }
+            }
+
+            const photoPath = fs.existsSync(localPath) ? localPath : null;
+
+            if (!photoPath) {
+                console.warn(`Local file not found at ${localPath}, relying on URL download in ML service.`);
+            }
 
             const response = await fetch(mlServiceUrl, {
                 method: 'POST',
@@ -248,7 +254,7 @@ export class CasesService {
                 body: JSON.stringify({
                     caseId: id,
                     photoUrl: targetPhoto.url,
-                    photoPath: localPath
+                    photoPath: photoPath
                 }),
             });
 
@@ -259,17 +265,19 @@ export class CasesService {
             const analysisResult = await response.json();
 
             // Map ML result to our Entity format
+            console.log(`Saving analysis results for case ${id} to database...`);
             caseData.measurements = analysisResult.measurements;
             caseData.correlations = analysisResult.correlations;
             caseData.status = 'review'; // Updates status from draft/processing to review
 
-            await this.casesRepository.save(caseData);
+            const savedCase = await this.casesRepository.save(caseData);
+            console.log(`Case ${id} updated with measurements.`);
 
             return {
                 caseId: id,
                 status: 'success',
-                measurements: analysisResult.measurements,
-                correlations: analysisResult.correlations,
+                measurements: savedCase.measurements,
+                correlations: savedCase.correlations,
             };
 
         } catch (error) {

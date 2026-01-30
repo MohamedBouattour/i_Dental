@@ -20,10 +20,10 @@ export class CasesComponent {
   activeTab = signal('all');
 
   statusTabs = [
-    { label: 'All', value: 'all' },
-    { label: 'Review', value: 'review' },
-    { label: 'Processing', value: 'processing' },
-    { label: 'Completed', value: 'completed' },
+    { label: 'CASES.TABS.ALL', value: 'all' },
+    { label: 'CASES.TABS.REVIEW', value: 'review' },
+    { label: 'CASES.TABS.PROCESSING', value: 'processing' },
+    { label: 'CASES.TABS.COMPLETED', value: 'completed' },
   ];
 
   // Using toSignal to consume the Observable service in a zoneless-friendly way.

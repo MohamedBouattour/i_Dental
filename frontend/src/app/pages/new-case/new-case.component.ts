@@ -2,7 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
+import { CaseService } from '../../services/case.service';
+import { forkJoin, lastValueFrom } from 'rxjs';
 
 interface PhotoSlot {
   type: string;
@@ -101,7 +103,7 @@ export class NewCaseComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private http: HttpClient
+    private caseService: CaseService
   ) { }
 
   ngOnInit() { }
@@ -147,11 +149,11 @@ export class NewCaseComponent implements OnInit {
     setTimeout(() => {
       slot.uploading = false;
       slot.quality = {
-        passed: Math.random() > 0.2,
+        passed: Math.random() > 0.2, // Mock pass rate
         score: Math.floor(70 + Math.random() * 30),
         issues: []
       };
-    }, 1500);
+    }, 1000);
   }
 
   removePhoto(slot: PhotoSlot, event: Event) {
@@ -204,19 +206,64 @@ export class NewCaseComponent implements OnInit {
   }
 
   saveDraft() {
-    // Save to local storage or API
     console.log('Saving draft...');
   }
 
-  submitCase() {
+  async submitCase() {
     if (!this.canSubmit()) return;
 
     this.isSubmitting = true;
 
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      // 1. Prepare Notes & Symptoms
+      const symptoms = this.getSelectedSymptoms();
+      let notes = this.additionalNotes;
+      if (symptoms.length > 0) {
+        notes += '\n\nReported Symptoms:\n' + symptoms.map(s =>
+          `- ${s.label}${s.severity ? ` (Severity: ${s.severity}/10)` : ''}`
+        ).join('\n');
+      }
+
+      // 2. Create Case
+      const newCase = await lastValueFrom(this.caseService.createCase({
+        notes: notes,
+        patientId: `P${Date.now()}` // Generate or let backend handle
+      }));
+
+      // 3. Upload Photos
+      const photosToUpload = this.getUploadedPhotos().map(slot =>
+        this.caseService.uploadPhoto(String(newCase.id), slot.file!, slot.type)
+      );
+
+      if (photosToUpload.length > 0) {
+        await lastValueFrom(forkJoin(photosToUpload));
+      }
+
+      // 4. Trigger Analysis
+      // We start analysis but don't strictly have to wait for it if we want to show "Processing" state
+      // But typically we might want to initiate it.
+      try {
+        await lastValueFrom(this.caseService.analyzeCase(String(newCase.id)));
+      } catch (err) {
+        console.warn('Analysis trigger failed, but case created', err);
+      }
+
+      // 5. Update Status to Processing (if not done by analyze) or hasSymptoms
+      if (symptoms.length > 0) {
+        // We might want to explicitly set hasSymptoms flag on backend, 
+        // but currently we only can update status. 
+        // Let's rely on backend analysis or manually patch if needed.
+        // For now, simple navigation.
+      }
+
+      // 6. Navigate
+      this.router.navigate(['/case', newCase.id]);
+
+    } catch (error) {
+      console.error('Failed to submit case', error);
+      alert('Failed to submit case. Please try again.');
+    } finally {
       this.isSubmitting = false;
-      this.router.navigate(['/case', '1025']);
-    }, 2000);
+    }
   }
 }

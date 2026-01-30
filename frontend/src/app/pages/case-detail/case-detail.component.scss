@@ -671,14 +671,31 @@
 
     &.priority-high {
         border-left: 3px solid var(--color-success);
+
+        .priority-tag {
+            background: var(--color-success);
+            color: #ffffff;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+        }
     }
 
     &.priority-medium {
         border-left: 3px solid var(--color-warning);
+
+        .priority-tag {
+            background: var(--color-warning);
+            color: #0f172a;
+            box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+        }
     }
 
     &.priority-low {
         border-left: 3px solid var(--color-text-muted);
+
+        .priority-tag {
+            background: var(--color-text-muted);
+            color: #ffffff;
+        }
     }
 }
 
@@ -715,13 +732,13 @@
     position: absolute;
     top: var(--spacing-sm);
     right: var(--spacing-sm);
-    font-size: 0.625rem;
+    font-size: 0.7rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    padding: 2px 6px;
+    padding: 3px 8px;
     border-radius: var(--radius-sm);
-    background: var(--color-bg-tertiary);
-    color: var(--color-text-muted);
+    transition: all var(--transition-base);
 }
 
 // Clinical Notes

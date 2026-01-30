@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 interface StatCard {
   title: string;
@@ -21,16 +22,16 @@ interface RecentCase {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
   stats: StatCard[] = [
-    { title: 'Total Cases', value: '24', change: '+12%', trend: 'up', icon: '📁' },
-    { title: 'This Week', value: '8', change: '+3', trend: 'up', icon: '📅' },
-    { title: 'Pending Review', value: '5', change: '-2', trend: 'down', icon: '⏳' },
-    { title: 'Completed', value: '19', change: '+5', trend: 'up', icon: '✅' }
+    { title: 'DASHBOARD.STATS.TOTAL_CASES', value: '24', change: '+12%', trend: 'up', icon: '📁' },
+    { title: 'DASHBOARD.STATS.THIS_WEEK', value: '8', change: '+3', trend: 'up', icon: '📅' },
+    { title: 'DASHBOARD.STATS.PENDING_REVIEW', value: '5', change: '-2', trend: 'down', icon: '⏳' },
+    { title: 'DASHBOARD.STATS.COMPLETED', value: '19', change: '+5', trend: 'up', icon: '✅' }
   ];
 
   recentCases: RecentCase[] = [

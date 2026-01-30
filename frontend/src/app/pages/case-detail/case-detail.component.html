@@ -1,4 +1,5 @@
 <div class="case-detail-page">
+    @if (currentCase()) {
     <!-- Header -->
     <header class="page-header">
         <div class="header-left">
@@ -7,11 +8,12 @@
                 {{ 'CASE_DETAIL.BACK' | translate }}
             </a>
             <div class="header-title">
-                <h1>Case #{{ caseId }}</h1>
-                <span class="badge badge-warning">{{ 'CASE_DETAIL.REVIEW' | translate }}</span>
+                <h1>Case #{{ caseId() }}</h1>
+                <span class="badge badge-warning">{{ currentCase()?.status }}</span>
             </div>
-            <p class="case-meta">{{ 'CASE_DETAIL.CREATED' | translate }} Jan 26, 2026 • 5 {{ 'CASE_DETAIL.PHOTOS' |
-                translate }} • {{ 'CASE_DETAIL.UPDATED' | translate }}</p>
+            <p class="case-meta">{{ 'CASE_DETAIL.CREATED' | translate }} {{ currentCase()?.createdAt | date:'mediumDate'
+                }} • {{
+                currentCase()?.photoCount }} {{ 'CASE_DETAIL.PHOTOS' | translate }}</p>
         </div>
         <div class="header-actions">
             <button class="btn btn-secondary">
@@ -35,12 +37,12 @@
                     </h3>
                     <div class="photo-nav-buttons">
                         <button class="btn btn-icon btn-ghost"
-                            (click)="selectPhoto(selectedPhoto > 0 ? selectedPhoto - 1 : photos.length - 1)">
+                            (click)="selectPhoto(selectedPhotoIndex() > 0 ? selectedPhotoIndex() - 1 : photos().length - 1)">
                             ‹
                         </button>
-                        <span class="photo-counter">{{ selectedPhoto + 1 }} / {{ photos.length }}</span>
+                        <span class="photo-counter">{{ selectedPhotoIndex() + 1 }} / {{ photos().length }}</span>
                         <button class="btn btn-icon btn-ghost"
-                            (click)="selectPhoto(selectedPhoto < photos.length - 1 ? selectedPhoto + 1 : 0)">
+                            (click)="selectPhoto(selectedPhotoIndex() < photos().length - 1 ? selectedPhotoIndex() + 1 : 0)">
                             ›
                         </button>
                     </div>
@@ -48,31 +50,32 @@
 
                 <!-- Main Photo Viewer -->
                 <div class="main-photo-container">
-                    <img [src]="photos[selectedPhoto].url" [alt]="photos[selectedPhoto].label" class="main-photo">
+                    <img [src]="selectedPhoto().url" [alt]="selectedPhoto().label" class="main-photo">
 
                     <!-- Photo Label Overlay -->
                     <div class="photo-label-overlay">
-                        <span class="current-photo-label">{{ photos[selectedPhoto].label }}</span>
+                        <span class="current-photo-label">{{ selectedPhoto().label }}</span>
                     </div>
 
-                    <!-- Annotation indicators -->
+                    <!-- Annotation indicators (Conditional) -->
+                    @if (measurements().length > 0) {
                     <div class="annotation-dots">
-                        <div class="annotation-dot" style="top: 35%; left: 48%;" title="Midline: 1.5mm left deviation">
-                            <span class="dot-pulse"></span>
-                        </div>
-                        <div class="annotation-dot warning" style="top: 45%; left: 52%;" title="Overjet: 6.2mm">
+                        <!-- Mock dots for demo, would ideally be dynamic coordinates -->
+                        <div class="annotation-dot" style="top: 35%; left: 48%;" title="Midline Analysis">
                             <span class="dot-pulse"></span>
                         </div>
                     </div>
+                    }
                 </div>
 
                 <!-- Thumbnail Strip -->
                 <div class="photo-thumbnails">
-                    <div *ngFor="let photo of photos; let i = index" class="thumbnail-item"
-                        [class.active]="selectedPhoto === i" (click)="selectPhoto(i)">
+                    @for (photo of photos(); track $index; let i = $index) {
+                    <div class="thumbnail-item" [class.active]="selectedPhotoIndex() === i" (click)="selectPhoto(i)">
                         <img [src]="photo.thumbnail" [alt]="photo.label">
                         <span class="thumbnail-label">{{ photo.label }}</span>
                     </div>
+                    }
                 </div>
             </section>
 
@@ -86,7 +89,8 @@
                 </div>
 
                 <div class="symptoms-grid">
-                    <div class="symptom-item" *ngFor="let symptom of reportedSymptoms">
+                    @for (symptom of reportedSymptoms; track symptom.name) {
+                    <div class="symptom-item">
                         <div class="symptom-header">
                             <span class="symptom-icon">{{ symptom.icon }}</span>
                             <span class="symptom-name">{{ symptom.name }}</span>
@@ -98,6 +102,7 @@
                             <span class="severity-value">{{ symptom.severity }}/10</span>
                         </div>
                     </div>
+                    }
                 </div>
             </section>
         </div>
@@ -111,16 +116,26 @@
                         <span class="title-icon">📏</span>
                         {{ 'CASE_DETAIL.AI_MEASUREMENTS' | translate }}
                     </h3>
+                    @if (measurements().length > 0) {
                     <span class="ai-badge">
                         <span class="ai-dot"></span>
                         {{ 'CASE_DETAIL.ANALYZED' | translate }}
                     </span>
+                    }
                 </div>
 
+                @if (measurements().length === 0) {
+                <div class="empty-analysis">
+                    <p>No analysis data available yet.</p>
+                    <button class="btn btn-primary" (click)="analyzeCase()" [disabled]="isLoading()">
+                        {{ isLoading() ? 'Analyzing...' : 'Run Analysis' }}
+                    </button>
+                </div>
+                } @else {
                 <div class="measurements-list">
-                    <div class="measurement-item" *ngFor="let m of measurements"
-                        [class.status-normal]="m.status === 'normal'" [class.status-review]="m.status === 'review'"
-                        [class.status-concern]="m.status === 'concern'">
+                    @for (m of measurements(); track m.name) {
+                    <div class="measurement-item" [class.status-normal]="m.status === 'normal'"
+                        [class.status-review]="m.status === 'review'" [class.status-concern]="m.status === 'concern'">
 
                         <div class="measurement-top">
                             <div class="measurement-info">
@@ -153,7 +168,9 @@
                             </span>
                         </div>
                     </div>
+                    }
                 </div>
+                }
             </section>
 
             <!-- Pattern Analysis Card -->
@@ -166,11 +183,14 @@
                     <span class="info-tooltip" [title]="'CASE_DETAIL.ADVISORY' | translate">ℹ️</span>
                 </div>
 
+                @if (correlations().length > 0) {
                 <div class="correlations-list">
-                    <div class="correlation-item" *ngFor="let c of correlations">
+                    @for (c of correlations(); track c.pattern) {
+                    <div class="correlation-item">
                         <div class="correlation-header">
-                            <div class="correlation-icon" [style.background]="c.color + '20'" [style.color]="c.color">
-                                {{ c.icon }}
+                            <div class="correlation-icon" [style.background]="(c.color || '#3b82f6') + '20'"
+                                [style.color]="c.color || '#3b82f6'">
+                                {{ c.icon || '🔍' }}
                             </div>
                             <div class="correlation-info">
                                 <span class="correlation-name">{{ c.pattern }}</span>
@@ -186,7 +206,11 @@
                         </div>
                         <p class="correlation-message">{{ c.message }}</p>
                     </div>
+                    }
                 </div>
+                } @else {
+                <p class="text-muted" style="padding: 1rem;">No patterns detected yet.</p>
+                }
 
                 <div class="disclaimer-box">
                     <span class="disclaimer-icon">⚠️</span>
@@ -208,7 +232,8 @@
             </div>
 
             <div class="treatment-grid">
-                <div class="treatment-item" *ngFor="let t of treatmentOptions" [class]="getPriorityClass(t.priority)">
+                @for (t of treatmentOptions; track t.name) {
+                <div class="treatment-item" [class]="getPriorityClass(t.priority)">
                     <div class="treatment-icon">{{ t.icon }}</div>
                     <div class="treatment-content">
                         <span class="treatment-name">{{ t.name }}</span>
@@ -216,6 +241,7 @@
                     </div>
                     <span class="priority-tag">{{ t.priority }}</span>
                 </div>
+                }
             </div>
         </section>
 
@@ -229,7 +255,7 @@
             </div>
 
             <textarea class="notes-textarea" placeholder="Enter your clinical observations..."
-                [(ngModel)]="clinicalNotes" rows="4"></textarea>
+                [ngModel]="clinicalNotes()" (ngModelChange)="clinicalNotes.set($event)" rows="4"></textarea>
 
             <div class="notes-actions">
                 <button class="btn btn-secondary btn-sm">
@@ -241,4 +267,10 @@
             </div>
         </section>
     </div>
+    } @else {
+    <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading case details...</p>
+    </div>
+    }
 </div>

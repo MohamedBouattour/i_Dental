@@ -1,0 +1,43 @@
+<div class="reports-page">
+    <header class="page-header">
+        <div>
+            <h1>Reports</h1>
+            <p class="subtitle">Generate and export case reports</p>
+        </div>
+    </header>
+
+    <div class="reports-grid">
+        @for (report of reports; track report.title) {
+        <div class="card report-card">
+            <div class="report-icon">{{ report.icon }}</div>
+            <div class="report-info">
+                <h3>{{ report.title }}</h3>
+                <p>{{ report.description }}</p>
+            </div>
+            <button class="btn btn-primary">Generate</button>
+        </div>
+        }
+    </div>
+
+    <section class="card recent-exports">
+        <div class="card-header">
+            <h3 class="card-title">📁 Recent Exports</h3>
+        </div>
+        <div class="exports-list">
+            @for (exp of recentExports; track exp.name) {
+            <div class="export-item">
+                <span class="export-icon">📄</span>
+                <div class="export-info">
+                    <span class="export-name">{{ exp.name }}</span>
+                    <span class="export-date">{{ exp.date | date:'medium' }}</span>
+                </div>
+                <button class="btn btn-ghost btn-sm">Download</button>
+            </div>
+            }
+
+            @if (recentExports.length === 0) {
+            <p class="no-exports">No recent exports</p>
+            }
+        </div>
+    </section>
+</div>

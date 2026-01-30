@@ -1,0 +1,251 @@
+<div class="new-case-page">
+    <header class="page-header">
+        <div>
+            <h1>New Case</h1>
+            <p class="subtitle">Create a new occlusion assessment</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" (click)="saveDraft()">Save Draft</button>
+            <button class="btn btn-primary" (click)="submitCase()" [disabled]="!canSubmit()">
+                <span>🔍</span> Analyze Case
+            </button>
+        </div>
+    </header>
+
+    <!-- Steps Indicator -->
+    <div class="steps-indicator">
+        <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1" (click)="goToStep(1)">
+            <span class="step-number">1</span>
+            <span class="step-label">Photos</span>
+        </div>
+        <div class="step-line" [class.active]="currentStep > 1"></div>
+        <div class="step" [class.active]="currentStep >= 2" [class.completed]="currentStep > 2" (click)="goToStep(2)">
+            <span class="step-number">2</span>
+            <span class="step-label">Symptoms</span>
+        </div>
+        <div class="step-line" [class.active]="currentStep > 2"></div>
+        <div class="step" [class.active]="currentStep >= 3">
+            <span class="step-number">3</span>
+            <span class="step-label">Review</span>
+        </div>
+    </div>
+
+    <!-- Step 1: Photo Upload -->
+    @if (currentStep === 1) {
+    <section class="step-content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📸 Intraoral Photos</h3>
+                <span class="photo-count">{{ getUploadedCount() }}/{{ photoSlots.length }} uploaded</span>
+            </div>
+
+            <p class="section-description">
+                Upload clear photos of the patient's bite. The AI will analyze each image for quality and measurements.
+            </p>
+
+            <div class="photos-grid">
+                @for (slot of photoSlots; track slot.type) {
+                <div class="photo-slot" [class.has-photo]="slot.file" [class.uploading]="slot.uploading"
+                    [class.quality-passed]="slot.quality?.passed"
+                    [class.quality-failed]="slot.quality && !slot.quality.passed" (click)="triggerFileInput(slot)"
+                    (dragover)="onDragOver($event)" (drop)="onDrop($event, slot)">
+
+                    <input type="file" accept="image/*" [id]="'file-' + slot.type"
+                        (change)="onFileSelected($event, slot)" hidden>
+
+                    @if (!slot.file) {
+                    <div class="slot-content">
+                        <span class="slot-icon">{{ slot.icon }}</span>
+                        <span class="slot-label">{{ slot.label }}</span>
+                        <span class="slot-hint">Click or drag to upload</span>
+                    </div>
+                    }
+
+                    @if (slot.file) {
+                    <div class="slot-preview">
+                        <img [src]="slot.preview" [alt]="slot.label">
+                        <div class="preview-overlay">
+                            <button class="btn btn-sm btn-ghost" (click)="removePhoto(slot, $event)">
+                                Remove
+                            </button>
+                        </div>
+
+                        @if (slot.quality) {
+                        <div class="quality-badge">
+                            @if (slot.quality.passed) {
+                            <span>✅ {{ slot.quality.score }}%</span>
+                            }
+                            @if (!slot.quality.passed) {
+                            <span>⚠️ Retake</span>
+                            }
+                        </div>
+                        }
+                    </div>
+                    }
+
+                    @if (slot.uploading) {
+                    <div class="upload-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="photo-tips card-glass">
+                <h4>📋 Photo Guidelines</h4>
+                <ul>
+                    <li>Ensure good lighting - avoid shadows on teeth</li>
+                    <li>Use cheek retractors for clear visibility</li>
+                    <li>Keep camera steady and focused</li>
+                    <li>Capture teeth in full occlusion for bite photos</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn btn-primary btn-lg" (click)="nextStep()" [disabled]="getUploadedCount() < 3">
+                Continue to Symptoms →
+            </button>
+        </div>
+    </section>
+    }
+
+    <!-- Step 2: Symptoms Checklist -->
+    @if (currentStep === 2) {
+    <section class="step-content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📋 Symptom Checklist</h3>
+            </div>
+
+            <p class="section-description">
+                Select any symptoms the patient reports. This helps correlate visual findings with clinical
+                presentation.
+            </p>
+
+            <div class="symptoms-grid">
+                @for (group of symptomGroups; track group.title) {
+                <div class="symptom-group card">
+                    <h4 class="group-title">
+                        <span>{{ group.icon }}</span>
+                        {{ group.title }}
+                    </h4>
+
+                    <div class="symptom-list">
+                        @for (symptom of group.symptoms; track symptom.id) {
+                        <label class="symptom-item">
+                            <input type="checkbox" [(ngModel)]="symptom.checked" (change)="onSymptomChange(symptom)">
+                            <span class="symptom-checkbox"></span>
+                            <span class="symptom-label">{{ symptom.label }}</span>
+
+                            @if (symptom.checked && symptom.id.includes('pain')) {
+                            <div class="symptom-severity">
+                                <span>Severity:</span>
+                                <input type="range" min="1" max="10" [(ngModel)]="symptom.severity">
+                                <span class="severity-value">{{ symptom.severity || 5 }}/10</span>
+                            </div>
+                            }
+                        </label>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Additional Notes</label>
+                <textarea class="form-textarea" placeholder="Enter any additional observations or patient comments..."
+                    [(ngModel)]="additionalNotes" rows="4"></textarea>
+            </div>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn btn-secondary" (click)="prevStep()">← Back</button>
+            <button class="btn btn-primary btn-lg" (click)="nextStep()">
+                Continue to Review →
+            </button>
+        </div>
+    </section>
+    }
+
+    <!-- Step 3: Review & Submit -->
+    @if (currentStep === 3) {
+    <section class="step-content">
+        <div class="review-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📸 Photos Summary</h3>
+                    <button class="btn btn-ghost btn-sm" (click)="goToStep(1)">Edit</button>
+                </div>
+
+                <div class="review-photos">
+                    @for (slot of getUploadedPhotos(); track slot.type) {
+                    <div class="review-thumb">
+                        <img [src]="slot.preview" [alt]="slot.label">
+                        <span class="thumb-label">{{ slot.label }}</span>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📋 Symptoms Summary</h3>
+                    <button class="btn btn-ghost btn-sm" (click)="goToStep(2)">Edit</button>
+                </div>
+
+                <div class="review-symptoms">
+                    @for (symptom of getSelectedSymptoms(); track symptom.id) {
+                    <div class="symptom-tag">
+                        {{ symptom.label }}
+                        @if (symptom.severity) {
+                        <span>({{ symptom.severity }}/10)</span>
+                        }
+                    </div>
+                    }
+
+                    @if (getSelectedSymptoms().length === 0) {
+                    <p class="no-symptoms">
+                        No symptoms selected
+                    </p>
+                    }
+                </div>
+
+                @if (additionalNotes) {
+                <div class="review-notes">
+                    <h4>Notes:</h4>
+                    <p>{{ additionalNotes }}</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="submit-section card card-glass">
+            <div class="submit-info">
+                <h3>🔍 Ready for Analysis</h3>
+                <p>
+                    The AI will analyze the uploaded photos to measure overjet, overbite, midline deviation,
+                    and detect wear patterns. Results will be available within seconds.
+                </p>
+            </div>
+
+            <button class="btn btn-primary btn-lg" (click)="submitCase()" [disabled]="isSubmitting">
+                @if (!isSubmitting) {
+                <span>🚀 Start Analysis</span>
+                }
+                @if (isSubmitting) {
+                <span class="flex items-center gap-sm">
+                    <div class="spinner"></div>
+                    Analyzing...
+                </span>
+                }
+            </button>
+        </div>
+
+        <div class="step-actions">
+            <button class="btn btn-secondary" (click)="prevStep()">← Back</button>
+        </div>
+    </section>
+    }
+</div>

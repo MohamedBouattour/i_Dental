@@ -1,15 +1,19 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as path from 'path';
 import { Case } from './entities/case.entity';
+import { Photo } from '../photos/entities/photo.entity';
 
 @Injectable()
 export class CasesService {
     constructor(
         @InjectRepository(Case)
         private casesRepository: Repository<Case>,
+        @InjectRepository(Photo)
+        private photosRepository: Repository<Photo>,
     ) {
-        this.seed();
+        this.seed().catch(err => console.error('Seeding failed', err));
     }
 
     async seed() {
@@ -92,7 +96,11 @@ export class CasesService {
 
         for (const c of casesData) {
             // Update even if exists to fix the URL
-            const existing = await this.casesRepository.findOne({ where: { id: c.id } });
+            const existing = await this.casesRepository.findOne({
+                where: { id: c.id },
+                relations: ['photos']
+            });
+
             if (existing) {
                 // Update URL if different
                 if (existing.thumbnailUrl !== c.thumbnailUrl) {
@@ -100,9 +108,36 @@ export class CasesService {
                     existing.thumbnailUrl = c.thumbnailUrl;
                     await this.casesRepository.save(existing);
                 }
+
+                // Ensure photo exists
+                if (!existing.photos || existing.photos.length === 0) {
+                    console.log(`Seeding photo for existing case ${c.id}...`);
+                    const photo = this.photosRepository.create({
+                        case: existing,
+                        type: 'frontal',
+                        originalName: `case_${c.id}.png`,
+                        url: c.thumbnailUrl,
+                        thumbnailUrl: c.thumbnailUrl,
+                        uploadedAt: c.createdAt || new Date()
+                    });
+                    await this.photosRepository.save(photo);
+                }
+
             } else {
                 console.log(`Seeding case ${c.id}...`);
-                await this.casesRepository.save(c);
+                // Save case first
+                const savedCase = await this.casesRepository.save(c);
+
+                // Create associated photo
+                const photo = this.photosRepository.create({
+                    case: savedCase,
+                    type: 'frontal',
+                    originalName: `case_${c.id}.png`,
+                    url: c.thumbnailUrl,
+                    thumbnailUrl: c.thumbnailUrl,
+                    uploadedAt: c.createdAt || new Date()
+                });
+                await this.photosRepository.save(photo);
             }
         }
     }
@@ -142,31 +177,110 @@ export class CasesService {
     }
 
     async analyze(id: string): Promise<any> {
-        const caseData = await this.findOne(id);
+        // Load case WITH photos to send them to the ML service
+        const caseData = await this.casesRepository.findOne({
+            where: { id: parseInt(id) },
+            relations: ['photos']
+        });
 
-        const mockMeasurements = {
-            overjet: { value: 5.5 + Math.random() * 2, unit: 'mm', normalMin: 2, normalMax: 4, status: 'review' },
-            overbite: { value: 3.5 + Math.random() * 1.5, unit: 'mm', normalMin: 2, normalMax: 4, status: 'review' },
-            midlineDeviation: { value: Math.random() * 2, unit: 'mm', normalMin: 0, normalMax: 1, status: 'review' },
-            maxOpening: { value: 40 + Math.random() * 15, unit: 'mm', normalMin: 40, normalMax: 55, status: 'normal' },
-        };
+        if (!caseData) {
+            throw new NotFoundException(`Case ${id} not found`);
+        }
 
-        const mockCorrelations = [
-            { pattern: 'Bruxism Pattern', confidence: 75 + Math.random() * 20, message: 'Findings consistent with nocturnal parafunctional activity.' },
-        ];
+        // FIX: Check if measurements already exist in the DB (Idempotency)
+        if (caseData.measurements && Object.keys(caseData.measurements).length > 0) {
+            return {
+                caseId: id,
+                status: 'success',
+                measurements: caseData.measurements,
+                correlations: caseData.correlations || [],
+            };
+        }
 
-        caseData.measurements = mockMeasurements;
-        caseData.correlations = mockCorrelations;
-        caseData.status = 'review';
+        try {
+            // REAL FLOW: Verify photos exist
+            if (!caseData.photos || caseData.photos.length === 0) {
+                // Fallback or Error? For now let's error if no photos to analyze
+                console.log(`No photos found for case ${id}, cannot analyze.`);
+                // Warning: returning success with empty data to avoid crashing UI if it expects something, 
+                // but ideally should throw error or request photos.
+                return {
+                    caseId: id,
+                    status: 'error',
+                    message: 'No photos uploaded for this case.'
+                };
+            }
 
-        await this.casesRepository.save(caseData);
+            // Pick the first photo for analysis (MVP)
+            // In a real scenario, we might want 'frontal_intraoral' or send all
+            const targetPhoto = caseData.photos[0];
+            const photoUrl = targetPhoto.url; // Assuming this is accessible, or use local path
 
-        return {
-            caseId: id,
-            status: 'success',
-            measurements: mockMeasurements,
-            correlations: mockCorrelations,
-        };
+            // NOTE: In production, we might send the file buffer or a signed URL.
+            // Since this runs locally, we can convert the local path if needed or send the URL 
+            // if the ML service can reach it. For localhost:3000 vs localhost:8000, 
+            // sending the URL might work if served by static files, 
+            // OR we post the file content.
+
+            // Let's assume we send a request to ML service telling it which file to process 
+            // OR we fetch the file content and forward it.
+            // EASIEST LOCAL: Send the absolute path or URL if shared fs
+
+            // To make it robust as requested "full e2e", let's use the URL logic.
+            // Use native fetch (Node 18+)
+            // FIXED: The ML service router prefix is already /analyze.
+            // We updated the ML service to remove the extra /analyze from the route definition.
+            // So the correct URL is now http://localhost:8000/analyze/measurements-real
+            const mlServiceUrl = 'http://localhost:8000/analyze/measurements-real';
+
+            // Resolve local path dynamically
+            // assumes backend runs in g:/WORK/IDental/backend or similar
+            // targetPhoto.url expected format: http://localhost:3000/uploads/file.png
+            const filename = targetPhoto.url.split('/').pop();
+
+            const localPath = path.join(process.cwd(), 'uploads', filename);
+
+            const response = await fetch(mlServiceUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    caseId: id,
+                    photoUrl: targetPhoto.url,
+                    photoPath: localPath
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`ML Service error: ${response.statusText}`);
+            }
+
+            const analysisResult = await response.json();
+
+            // Map ML result to our Entity format
+            caseData.measurements = analysisResult.measurements;
+            caseData.correlations = analysisResult.correlations;
+            caseData.status = 'review'; // Updates status from draft/processing to review
+
+            await this.casesRepository.save(caseData);
+
+            return {
+                caseId: id,
+                status: 'success',
+                measurements: analysisResult.measurements,
+                correlations: analysisResult.correlations,
+            };
+
+        } catch (error) {
+            console.error('Analysis failed', error);
+            // Fallback to error state
+            return {
+                caseId: id,
+                status: 'error',
+                message: error.message
+            };
+        }
     }
 
     async incrementPhotoCount(id: string): Promise<void> {

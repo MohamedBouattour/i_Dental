@@ -11,6 +11,8 @@ export interface Case {
     thumbnailUrl?: string; // Added optional property
     createdAt: Date;
     updatedAt: Date;
+    measurements?: Record<string, any>;
+    correlations?: Array<{ pattern: string; confidence: number; message: string; icon?: string; color?: string }>;
 }
 
 export interface CreateCaseDto {

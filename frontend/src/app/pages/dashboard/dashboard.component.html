@@ -1,0 +1,135 @@
+<div class="dashboard">
+    <header class="page-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Welcome back, Dr. Smith</p>
+        </div>
+        <button class="btn btn-primary btn-lg" routerLink="/new-case">
+            <span>➕</span> New Case
+        </button>
+    </header>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid">
+        @for (stat of stats; track stat.title; let i = $index) {
+        <div class="stat-card" [style.animation-delay]="i * 0.1 + 's'">
+            <div class="stat-icon">{{ stat.icon }}</div>
+            <div class="stat-content">
+                <span class="stat-value">{{ stat.value }}</span>
+                <span class="stat-title">{{ stat.title }}</span>
+            </div>
+            <div class="stat-change" [class]="'trend-' + stat.trend">
+                {{ stat.trend === 'up' ? '↑' : stat.trend === 'down' ? '↓' : '→' }}
+                {{ stat.change }}
+            </div>
+        </div>
+        }
+    </section>
+
+    <!-- Main Content Grid -->
+    <div class="content-grid">
+        <!-- Recent Cases -->
+        <section class="card recent-cases">
+            <div class="card-header">
+                <h3 class="card-title">Recent Cases</h3>
+                <a routerLink="/cases" class="btn btn-ghost btn-sm">View All</a>
+            </div>
+
+            <div class="cases-list">
+                @for (case of recentCases; track case.id) {
+                <div class="case-item" [routerLink]="['/case', case.id]">
+                    <div class="case-icon">📁</div>
+                    <div class="case-info">
+                        <span class="case-id">Case #{{ case.id }}</span>
+                        <span class="case-meta">{{ case.photoCount }} photos • {{ case.createdAt | date:'short'
+                            }}</span>
+                    </div>
+                    <span class="badge" [class]="'badge-' + getStatusClass(case.status)">
+                        {{ case.status }}
+                    </span>
+                </div>
+                }
+
+                @if (recentCases.length === 0) {
+                <div class="empty-state">
+                    <span class="empty-icon">📋</span>
+                    <p>No cases yet</p>
+                    <button class="btn btn-primary" routerLink="/new-case">Create First Case</button>
+                </div>
+                }
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="card quick-actions">
+            <div class="card-header">
+                <h3 class="card-title">Quick Actions</h3>
+            </div>
+
+            <div class="actions-grid">
+                <button class="action-card" routerLink="/new-case">
+                    <span class="action-icon">📸</span>
+                    <span class="action-title">Capture Photos</span>
+                    <span class="action-desc">Start new assessment</span>
+                </button>
+
+                <button class="action-card" routerLink="/cases">
+                    <span class="action-icon">🔍</span>
+                    <span class="action-title">Review Cases</span>
+                    <span class="action-desc">View all patient cases</span>
+                </button>
+
+                <button class="action-card" routerLink="/reports">
+                    <span class="action-icon">📊</span>
+                    <span class="action-title">Generate Report</span>
+                    <span class="action-desc">Export case reports</span>
+                </button>
+
+                <button class="action-card">
+                    <span class="action-icon">⚙️</span>
+                    <span class="action-title">Settings</span>
+                    <span class="action-desc">Configure preferences</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Analysis Overview -->
+        <section class="card analysis-overview">
+            <div class="card-header">
+                <h3 class="card-title">Analysis Insights</h3>
+            </div>
+
+            <div class="insights-list">
+                <div class="insight-item">
+                    <div class="insight-bar">
+                        <div class="insight-progress" style="width: 72%"></div>
+                    </div>
+                    <div class="insight-info">
+                        <span class="insight-label">Cases with Class II Malocclusion</span>
+                        <span class="insight-value">72%</span>
+                    </div>
+                </div>
+
+                <div class="insight-item">
+                    <div class="insight-bar purple">
+                        <div class="insight-progress" style="width: 45%"></div>
+                    </div>
+                    <div class="insight-info">
+                        <span class="insight-label">TMJ Symptoms Detected</span>
+                        <span class="insight-value">45%</span>
+                    </div>
+                </div>
+
+                <div class="insight-item">
+                    <div class="insight-bar cyan">
+                        <div class="insight-progress" style="width: 28%"></div>
+                    </div>
+                    <div class="insight-info">
+                        <span class="insight-label">Bruxism Indicators</span>
+                        <span class="insight-value">28%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

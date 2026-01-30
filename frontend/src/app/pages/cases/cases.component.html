@@ -1,0 +1,90 @@
+<div class="cases-page">
+    <header class="page-header">
+        <div>
+            <h1>{{ 'NAV.CASES' | translate }}</h1>
+            <p class="subtitle">Manage patient occlusion assessments</p>
+        </div>
+        <button class="btn btn-primary btn-lg" routerLink="/new-case">
+            <span>➕</span> {{ 'NAV.NEW_CASE' | translate }}
+        </button>
+    </header>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="form-input" placeholder="Search cases..." [ngModel]="searchQuery()"
+                (ngModelChange)="searchQuery.set($event)">
+        </div>
+
+        <div class="filter-tabs">
+            @for (tab of statusTabs; track tab.value) {
+            <button class="filter-tab" [class.active]="activeTab() === tab.value" (click)="setActiveTab(tab.value)">
+                {{ tab.label }}
+                <span class="tab-count">{{ getStatusCount(tab.value) }}</span>
+            </button>
+            }
+        </div>
+    </div>
+
+    <!-- Cases Grid -->
+    <div class="cases-grid">
+        @for (case of filteredCases(); track case.id; let i = $index) {
+        <div class="case-card card card-hover" [routerLink]="['/case', case.id]"
+            [style.animation-delay]="i * 0.05 + 's'">
+
+            <div class="case-header">
+                <span class="case-id">#{{ case.id }}</span>
+                <span class="badge" [class]="'badge-' + getStatusClass(case.status)">
+                    {{ case.status }}
+                </span>
+            </div>
+
+            <div class="case-body">
+                <!-- Conditional Thumbnail -->
+                @if (case.thumbnailUrl) {
+                <div class="case-preview">
+                    <img [src]="case.thumbnailUrl" class="case-thumbnail" alt="Case {{ case.id }}">
+                </div>
+                } @else {
+                <div class="case-preview placeholder">
+                    <span class="preview-icon">🦷</span>
+                </div>
+                }
+
+                <div class="case-stats">
+                    <div class="stat">
+                        <span class="stat-icon">📸</span>
+                        <span>{{ case.photoCount }} photos</span>
+                    </div>
+                    @if (case.hasSymptoms) {
+                    <div class="stat">
+                        <span class="stat-icon">📋</span>
+                        <span>Symptoms recorded</span>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="case-footer">
+                <span class="case-date">{{ case.createdAt | date:'mediumDate' }}</span>
+                <span class="case-arrow">→</span>
+            </div>
+        </div>
+        }
+
+        <!-- Empty State -->
+        @if (filteredCases().length === 0) {
+        <div class="empty-state">
+            <span class="empty-icon">📋</span>
+            <h3>No cases found</h3>
+            <p>{{ searchQuery() ? 'Try adjusting your search' : 'Create your first case to get started' }}</p>
+            @if (!searchQuery()) {
+            <button class="btn btn-primary" routerLink="/new-case">
+                Create New Case
+            </button>
+            }
+        </div>
+        }
+    </div>
+</div>

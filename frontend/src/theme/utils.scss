@@ -1,0 +1,49 @@
+// =====================================================
+// Scrollbar
+// =====================================================
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: var(--radius-full);
+
+    &:hover {
+        background: var(--color-border-light);
+    }
+}
+
+// =====================================================
+// Loading Spinner
+// =====================================================
+.spinner {
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+// =====================================================
+// Progress Bar
+// =====================================================
+.progress {
+    height: 0.5rem;
+    background: var(--color-bg);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+
+    &-bar {
+        height: 100%;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-full);
+        transition: width var(--transition-base);
+    }
+}

@@ -1,0 +1,59 @@
+<div class="app-layout" [class.sidebar-collapsed]="isSidebarCollapsed()">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🦷</span>
+        <span class="logo-text" *ngIf="!isSidebarCollapsed()">{{ 'APP_NAME' | translate }}</span>
+      </div>
+      <span class="logo-badge" *ngIf="!isSidebarCollapsed()">{{ 'SUBTITLE' | translate }}</span>
+
+      <!-- Collapse Button -->
+      <button class="btn-icon btn-ghost collapse-btn" (click)="toggleSidebar()">
+        {{ isSidebarCollapsed() ? '→' : '←' }}
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span *ngIf="!isSidebarCollapsed()">{{ 'NAV.DASHBOARD' | translate }}</span>
+      </a>
+      <a routerLink="/cases" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📁</span>
+        <span *ngIf="!isSidebarCollapsed()">{{ 'NAV.CASES' | translate }}</span>
+      </a>
+      <a routerLink="/new-case" routerLinkActive="active" class="nav-item nav-item-primary"
+        [class.collapsed]="isSidebarCollapsed()">
+        <span class="nav-icon">➕</span>
+        <span *ngIf="!isSidebarCollapsed()">{{ 'NAV.NEW_CASE' | translate }}</span>
+      </a>
+      <a routerLink="/reports" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📄</span>
+        <span *ngIf="!isSidebarCollapsed()">{{ 'NAV.REPORTS' | translate }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="lang-switch" (click)="toggleLanguage()">
+        <span class="lang-icon">🌐</span>
+        <span class="lang-text" *ngIf="!isSidebarCollapsed()">{{ translationService.lang() === 'en' ? 'English' :
+          'Français' }}</span>
+        <span class="lang-code" *ngIf="isSidebarCollapsed()">{{ translationService.lang() | uppercase }}</span>
+      </button>
+
+      <div class="user-info">
+        <div class="user-avatar">DS</div>
+        <div class="user-details" *ngIf="!isSidebarCollapsed()">
+          <span class="user-name">Dr. Smith</span>
+          <span class="user-role">{{ 'USER.ROLE' | translate }}</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

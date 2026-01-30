@@ -1,0 +1,244 @@
+<div class="case-detail-page">
+    <!-- Header -->
+    <header class="page-header">
+        <div class="header-left">
+            <a routerLink="/cases" class="back-link">
+                <span class="back-icon">←</span>
+                {{ 'CASE_DETAIL.BACK' | translate }}
+            </a>
+            <div class="header-title">
+                <h1>Case #{{ caseId }}</h1>
+                <span class="badge badge-warning">{{ 'CASE_DETAIL.REVIEW' | translate }}</span>
+            </div>
+            <p class="case-meta">{{ 'CASE_DETAIL.CREATED' | translate }} Jan 26, 2026 • 5 {{ 'CASE_DETAIL.PHOTOS' |
+                translate }} • {{ 'CASE_DETAIL.UPDATED' | translate }}</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary">
+                <span>📄</span> {{ 'CASE_DETAIL.EXPORT_PDF' | translate }}
+            </button>
+            <button class="btn btn-primary">
+                <span>✅</span> {{ 'CASE_DETAIL.MARK_COMPLETE' | translate }}
+            </button>
+        </div>
+    </header>
+
+    <div class="content-layout">
+        <!-- Left Column: Photos & Viewer -->
+        <div class="left-column">
+            <!-- Photo Viewer Card -->
+            <section class="card photo-viewer-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="title-icon">📸</span>
+                        {{ 'CASE_DETAIL.CLINICAL_PHOTOS' | translate }}
+                    </h3>
+                    <div class="photo-nav-buttons">
+                        <button class="btn btn-icon btn-ghost"
+                            (click)="selectPhoto(selectedPhoto > 0 ? selectedPhoto - 1 : photos.length - 1)">
+                            ‹
+                        </button>
+                        <span class="photo-counter">{{ selectedPhoto + 1 }} / {{ photos.length }}</span>
+                        <button class="btn btn-icon btn-ghost"
+                            (click)="selectPhoto(selectedPhoto < photos.length - 1 ? selectedPhoto + 1 : 0)">
+                            ›
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Photo Viewer -->
+                <div class="main-photo-container">
+                    <img [src]="photos[selectedPhoto].url" [alt]="photos[selectedPhoto].label" class="main-photo">
+
+                    <!-- Photo Label Overlay -->
+                    <div class="photo-label-overlay">
+                        <span class="current-photo-label">{{ photos[selectedPhoto].label }}</span>
+                    </div>
+
+                    <!-- Annotation indicators -->
+                    <div class="annotation-dots">
+                        <div class="annotation-dot" style="top: 35%; left: 48%;" title="Midline: 1.5mm left deviation">
+                            <span class="dot-pulse"></span>
+                        </div>
+                        <div class="annotation-dot warning" style="top: 45%; left: 52%;" title="Overjet: 6.2mm">
+                            <span class="dot-pulse"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thumbnail Strip -->
+                <div class="photo-thumbnails">
+                    <div *ngFor="let photo of photos; let i = index" class="thumbnail-item"
+                        [class.active]="selectedPhoto === i" (click)="selectPhoto(i)">
+                        <img [src]="photo.thumbnail" [alt]="photo.label">
+                        <span class="thumbnail-label">{{ photo.label }}</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Symptoms Card -->
+            <section class="card symptoms-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="title-icon">📋</span>
+                        {{ 'CASE_DETAIL.REPORTED_SYMPTOMS' | translate }}
+                    </h3>
+                </div>
+
+                <div class="symptoms-grid">
+                    <div class="symptom-item" *ngFor="let symptom of reportedSymptoms">
+                        <div class="symptom-header">
+                            <span class="symptom-icon">{{ symptom.icon }}</span>
+                            <span class="symptom-name">{{ symptom.name }}</span>
+                        </div>
+                        <div class="symptom-severity">
+                            <div class="severity-bar">
+                                <div class="severity-fill" [style.width.%]="symptom.severity * 10"></div>
+                            </div>
+                            <span class="severity-value">{{ symptom.severity }}/10</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column: Analysis Results -->
+        <div class="right-column">
+            <!-- Measurements Card -->
+            <section class="card measurements-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="title-icon">📏</span>
+                        {{ 'CASE_DETAIL.AI_MEASUREMENTS' | translate }}
+                    </h3>
+                    <span class="ai-badge">
+                        <span class="ai-dot"></span>
+                        {{ 'CASE_DETAIL.ANALYZED' | translate }}
+                    </span>
+                </div>
+
+                <div class="measurements-list">
+                    <div class="measurement-item" *ngFor="let m of measurements"
+                        [class.status-normal]="m.status === 'normal'" [class.status-review]="m.status === 'review'"
+                        [class.status-concern]="m.status === 'concern'">
+
+                        <div class="measurement-top">
+                            <div class="measurement-info">
+                                <span class="measurement-icon">{{ m.icon }}</span>
+                                <span class="measurement-name">{{ m.name }}</span>
+                            </div>
+                            <div class="measurement-value-container">
+                                <span class="measurement-value">{{ m.value }}</span>
+                                <span class="measurement-unit">{{ m.unit }}</span>
+                            </div>
+                        </div>
+
+                        <div class="measurement-bar-container">
+                            <div class="measurement-bar">
+                                <div class="normal-range" [style.left.%]="getNormalRangeLeft(m)"
+                                    [style.width.%]="getNormalRangeWidth(m)">
+                                </div>
+                                <div class="value-indicator" [style.left.%]="getValuePosition(m)">
+                                    <div class="indicator-dot"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="measurement-footer">
+                            <span class="normal-range-text">Normal: {{ m.normalMin }}-{{ m.normalMax }}{{ m.unit
+                                }}</span>
+                            <span class="status-badge" [class]="'status-' + m.status">
+                                {{ m.status === 'normal' ? ('CASE_DETAIL.NORMAL' | translate) : ('CASE_DETAIL.REVIEW' |
+                                translate) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pattern Analysis Card -->
+            <section class="card correlations-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="title-icon">🔍</span>
+                        {{ 'CASE_DETAIL.PATTERN_ANALYSIS' | translate }}
+                    </h3>
+                    <span class="info-tooltip" [title]="'CASE_DETAIL.ADVISORY' | translate">ℹ️</span>
+                </div>
+
+                <div class="correlations-list">
+                    <div class="correlation-item" *ngFor="let c of correlations">
+                        <div class="correlation-header">
+                            <div class="correlation-icon" [style.background]="c.color + '20'" [style.color]="c.color">
+                                {{ c.icon }}
+                            </div>
+                            <div class="correlation-info">
+                                <span class="correlation-name">{{ c.pattern }}</span>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" [style.width.%]="c.confidence"
+                                        [class]="'confidence-' + getConfidenceColor(c.confidence)">
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="confidence-value" [class]="'confidence-' + getConfidenceColor(c.confidence)">
+                                {{ c.confidence }}%
+                            </span>
+                        </div>
+                        <p class="correlation-message">{{ c.message }}</p>
+                    </div>
+                </div>
+
+                <div class="disclaimer-box">
+                    <span class="disclaimer-icon">⚠️</span>
+                    <p>{{ 'CASE_DETAIL.DISCLAIMER' | translate }}</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Bottom Section: Treatment & Notes -->
+    <div class="bottom-section">
+        <!-- Treatment Options -->
+        <section class="card treatment-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <span class="title-icon">💊</span>
+                    {{ 'CASE_DETAIL.TREATMENT_OPTIONS' | translate }}
+                </h3>
+            </div>
+
+            <div class="treatment-grid">
+                <div class="treatment-item" *ngFor="let t of treatmentOptions" [class]="getPriorityClass(t.priority)">
+                    <div class="treatment-icon">{{ t.icon }}</div>
+                    <div class="treatment-content">
+                        <span class="treatment-name">{{ t.name }}</span>
+                        <span class="treatment-desc">{{ t.description }}</span>
+                    </div>
+                    <span class="priority-tag">{{ t.priority }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clinical Notes -->
+        <section class="card notes-card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <span class="title-icon">📝</span>
+                    {{ 'CASE_DETAIL.CLINICAL_NOTES' | translate }}
+                </h3>
+            </div>
+
+            <textarea class="notes-textarea" placeholder="Enter your clinical observations..."
+                [(ngModel)]="clinicalNotes" rows="4"></textarea>
+
+            <div class="notes-actions">
+                <button class="btn btn-secondary btn-sm">
+                    <span>🎤</span> {{ 'CASE_DETAIL.VOICE_INPUT' | translate }}
+                </button>
+                <button class="btn btn-primary">
+                    <span>💾</span> {{ 'CASE_DETAIL.SAVE_NOTES' | translate }}
+                </button>
+            </div>
+        </section>
+    </div>
+</div>
